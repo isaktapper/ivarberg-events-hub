@@ -38,6 +38,27 @@ export function isHalloweenSeason(now: Date = new Date()): boolean {
   return now >= new Date(year, 9, 24) && now <= halloweenSeasonEnd(year);
 }
 
+/** Första advent: söndagen mellan 27 november och 3 december. */
+function firstAdvent(year: number): Date {
+  const d = new Date(year, 10, 27);
+  while (d.getDay() !== 0) d.setDate(d.getDate() + 1);
+  return d;
+}
+
+/**
+ * Julsäsong: från första advent till och med trettondedag jul (6 januari).
+ * `?jul=1` i URL:en tvingar på temat för förhandsgranskning.
+ */
+export function isChristmasSeason(now: Date = new Date()): boolean {
+  if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("jul") === "1") {
+    return true;
+  }
+
+  const year = now.getFullYear();
+  if (now < new Date(year, 0, 7)) return true;
+  return now >= firstAdvent(year);
+}
+
 // Titeln väger tyngst – där räcker även "rys"/"ryslig" (Rys & Krogmys, Ryslig hamnvandring).
 // I beskrivningen krävs tydligare ord, annars fastnar t.ex. vanliga höstlovsevent.
 const HALLOWEEN_TITLE = /halloween|spök|skräck|\brys(lig\w*)?\b|pumpa|zombie|häx|vampyr/i;

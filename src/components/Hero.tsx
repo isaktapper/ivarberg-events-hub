@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { CalendarDays, Clock, Snowflake, Users } from "lucide-react";
 import { usePostHog } from "posthog-js/react";
 import { EventDisplay, hasCategory } from "@/types/event";
-import { HALLOWEEN_THEME, isHalloweenEvent, isHalloweenSeason } from "@/lib/seasonal";
+import { HALLOWEEN_THEME, isChristmasSeason, isHalloweenEvent, isHalloweenSeason } from "@/lib/seasonal";
 import { addDays, startOfDay, ymd } from "@/lib/homeRows";
 import { seasonPromo } from "../../legacy-api/_lib/seasons";
 import { stockholmToday } from "../../legacy-api/_lib/dates";
@@ -42,8 +42,14 @@ export function Hero({ events, onThemeSelect, onDateRange, onFamily }: HeroProps
   // Länk till aktuell säsongssida (jul, sportlov, sommar …) – under halloween har temat redan en egen knapp.
   // Säsongssidorna finns bara för städer med delen påslagen.
   const promo = halloween || !site.features.seasons ? null : seasonPromo(stockholmToday());
-  // Halloweenbilden är Varbergs. Städer utan egen bild får en enfärgad mörk yta.
-  const heroImage = halloween && site.slug === VARBERG_SLUG ? "/hero_halloween.webp" : site.theme.heroImage;
+  // Halloween- och julbilderna är Varbergs. Städer utan egen bild får en enfärgad mörk yta.
+  const isVarberg = site.slug === VARBERG_SLUG;
+  const heroImage =
+    halloween && isVarberg
+      ? "/hero_halloween.webp"
+      : isChristmasSeason() && isVarberg
+        ? "/hero_jul2026.webp"
+        : site.theme.heroImage;
 
   const today = startOfDay(new Date());
   const weekday = today.getDay();

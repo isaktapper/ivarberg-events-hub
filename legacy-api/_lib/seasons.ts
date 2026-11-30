@@ -266,8 +266,8 @@ const JUL: Season = {
   slug: 'jul-i-varberg',
   name: 'Jul i Varberg',
   label: 'Jul',
-  hero: '/hero_jul.webp',
-  heroAlt: 'Kallbadhuset i Varberg i vinterskrud',
+  hero: '/hero_jul2026.webp',
+  heroAlt: 'Kallbadhuset i Varberg julpyntat i snö',
   window: (y) => ({ from: `${y}-11-01`, to: `${y + 1}-01-07` }),
   include: either(has('Jul'), named(JUL_NAME)),
   rails: [
