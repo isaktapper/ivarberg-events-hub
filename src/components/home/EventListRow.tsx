@@ -32,7 +32,7 @@ export function EventListRow({ event }: { event: EventDisplay }) {
       className="flex gap-3 rounded-[14px] bg-[#F4F5F7] p-2.5 transition-colors hover:bg-[#ECEEF2] lg:gap-3.5 lg:p-3"
     >
       <img
-        src={optimizedImage(event.image, 320)}
+        src={optimizedImage(event.id, event.image, 320)}
         alt={`${event.title} – ${category} i ${site.cityName}`}
         loading="lazy"
         decoding="async"

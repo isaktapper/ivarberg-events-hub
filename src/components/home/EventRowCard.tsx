@@ -39,7 +39,7 @@ export function EventRowCard({ event, whenText, rowKey }: EventRowCardProps) {
     >
       <div className="h-36 bg-[#E9ECF0] lg:h-[168px]">
         <img
-          src={optimizedImage(event.image, 640)}
+          src={optimizedImage(event.id, event.image, 640)}
           alt={`${event.title} – ${category} i ${site.cityName}`}
           loading="lazy"
           decoding="async"
