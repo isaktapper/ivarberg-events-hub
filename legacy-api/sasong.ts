@@ -57,7 +57,7 @@ function card(e: DbEvent): string {
   const [, m, d] = date.split('-').map(Number);
   const t = eventTime(e);
   const media = e.image_url
-    ? `<img src="${escapeHtml(optimizedImage(e.image_url, 480))}" alt="" width="250" height="140" loading="lazy">`
+    ? `<img src="${escapeHtml(optimizedImage(e.event_id, e.image_url, 640))}" alt="" width="250" height="140" loading="lazy">`
     : `<span class="db" aria-hidden="true"><span>${WD[weekdayIndex(date)]}</span><span class="dd">${d}</span><span>${MONTHS_SHORT[m - 1]}</span></span>`;
   return `<li><a class="card" href="/event/${escapeHtml(e.event_id)}">
   ${media}
@@ -84,7 +84,7 @@ ${shown.map(card).join('\n')}${more}
 function row(e: DbEvent): string {
   const t = eventTime(e);
   const img = e.image_url
-    ? `<img src="${escapeHtml(optimizedImage(e.image_url, 320))}" alt="" width="48" height="48" loading="lazy">`
+    ? `<img src="${escapeHtml(optimizedImage(e.event_id, e.image_url, 320))}" alt="" width="48" height="48" loading="lazy">`
     : '';
   return `<li><a href="/event/${escapeHtml(e.event_id)}">
   <span class="t">${t ?? ''}</span>
@@ -356,7 +356,7 @@ export function buildSeasonPage(season: Season, cur: Edition, prev: Edition | nu
     .map((r) => {
       const withImg = r.list.find((e) => e.image_url);
       const img = withImg
-        ? `<img src="${escapeHtml(optimizedImage(withImg.image_url, 480))}" alt="" width="200" height="104" loading="lazy">`
+        ? `<img src="${escapeHtml(optimizedImage(withImg.event_id, withImg.image_url, 640))}" alt="" width="200" height="104" loading="lazy">`
         : '<span class="ph"></span>';
       return `<li><a href="#${r.key}">${img}<span class="tb"><span class="tl">${escapeHtml(r.tile!)}</span><span class="tc">${r.list.length} evenemang</span></span></a></li>`;
     });

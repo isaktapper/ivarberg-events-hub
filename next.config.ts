@@ -15,7 +15,7 @@ const env = {
   NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ?? process.env.VITE_GOOGLE_MAPS_API_KEY ?? "",
 };
 
-// sharp (bildtjänsten /api/bild) laddar sina Linux-binärer dynamiskt och
+// sharp (bildtjänsten /bild) laddar sina Linux-binärer dynamiskt och
 // spåras inte av Next - utan detta ERR_DLOPEN_FAILED (libvips saknas) på
 // Vercel. Globbarna måste peka på de riktiga paketkatalogerna i .pnpm, inte
 // pnpm:s symlänkar (samma lösning som i ivarberg_admin).
@@ -49,7 +49,7 @@ const nextConfig: NextConfig = {
   },
   serverExternalPackages: ["sharp"],
   outputFileTracingIncludes: {
-    "/api/bild": SHARP_LINUX_FILES,
+    "/bild/**": SHARP_LINUX_FILES,
   },
   turbopack: { root: process.cwd() },
   async rewrites() {

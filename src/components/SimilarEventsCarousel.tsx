@@ -131,7 +131,7 @@ export function SimilarEventsCarousel({ events, title = 'Liknande evenemang', on
                   {/* Image */}
                   <div className="relative h-36 overflow-hidden">
                     <img
-                      src={optimizedImage(event.image, 640)}
+                      src={optimizedImage(event.id, event.image, 640)}
                       decoding="async"
                       alt={imageAlt}
                       loading="lazy"

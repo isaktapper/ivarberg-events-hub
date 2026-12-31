@@ -63,7 +63,7 @@ export function EventListItem({ event, activeFilter }: EventListItemProps) {
           {/* Image - Fixed width on left */}
           <div className="w-28 sm:w-36 flex-shrink-0 relative">
             <img
-              src={optimizedImage(event.image, 480)}
+              src={optimizedImage(event.id, event.image, 640)}
               decoding="async"
               alt={imageAlt}
               loading="lazy"

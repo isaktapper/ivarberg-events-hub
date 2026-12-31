@@ -23,9 +23,9 @@ export function imageAlt(e: DbEvent): string {
   return `${e.name} - ${mainCategory(e)} evenemang i Varberg`;
 }
 
-// Nedskalad WebP via /api/bild (originalen är ibland flera MB stora)
+// Nedskalad WebP via /bild (originalen är ibland flera MB stora)
 export function eventImage(e: DbEvent): string {
-  return e.image_url ? escapeHtml(optimizedImage(e.image_url, 640)) : '/placeholder.svg';
+  return e.image_url ? escapeHtml(optimizedImage(e.event_id, e.image_url, 640)) : '/placeholder.svg';
 }
 
 // Grid-kort som speglar EventCard.tsx (bild överst, badge, ikon-cirklar, Läs mer)
