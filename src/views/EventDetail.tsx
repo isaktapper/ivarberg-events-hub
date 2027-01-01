@@ -14,7 +14,7 @@ import { BreadcrumbSchema } from "@/components/Breadcrumbs";
 import { SimilarEventsCarousel } from "@/components/SimilarEventsCarousel";
 import { EventDescription } from "@/components/EventDescription";
 import { EventDisplay, getAllCategories, getMainCategory, getCategoryChipColor } from "@/types/event";
-import type { SimilarEventsResult } from "@/services/eventService";
+import { getSimilarEvents, isEventStillRelevant, isPastEvent, type SimilarEventsResult } from "@/services/eventService";
 import { formatLocation } from "@/lib/locationUtils";
 import { usePostHog } from "posthog-js/react";
 import { useSite } from "@/config/SiteProvider";
@@ -35,9 +35,8 @@ const EventDetail = ({ initialEvent, initialRelations }: EventDetailProps) => {
   const city = site.cityName;
   const posthog = usePostHog();
   const [event] = useState<EventDisplay | null>(initialEvent);
-  const [similarEvents] = useState<EventDisplay[]>(initialRelations.similar);
-  const [sameSeriesEvents] = useState<EventDisplay[]>(initialRelations.sameSeries);
-  const [similarIsFallback] = useState(initialRelations.similarIsFallback);
+  const [relations, setRelations] = useState<SimilarEventsResult>(initialRelations);
+  const { similar: similarEvents, sameSeries: sameSeriesEvents, similarIsFallback } = relations;
   const loading = false;
   const loadingSimilar = false;
   const ctaRef = useRef<HTMLDivElement | null>(null);
@@ -54,15 +53,34 @@ const EventDetail = ({ initialEvent, initialRelations }: EventDetailProps) => {
     setShowAllDates(false);
   }, [id]);
 
+  // Sidor för passerade event cachas länge, så tipsen kan ha hunnit passera.
+  // Då hämtas nya i webbläsaren.
+  useEffect(() => {
+    const shown = [...initialRelations.similar, ...initialRelations.sameSeries];
+    if (shown.every((e) => isEventStillRelevant(e))) return;
+    let active = true;
+    getSimilarEvents(initialEvent).then((fresh) => {
+      if (!active) return;
+      // Tomt svar = hämtningen misslyckades. Visa då det som fortfarande gäller.
+      const stillRelevant = (events: EventDisplay[]) => events.filter((e) => isEventStillRelevant(e));
+      setRelations(
+        fresh.similar.length > 0
+          ? fresh
+          : {
+              ...initialRelations,
+              similar: stillRelevant(initialRelations.similar),
+              sameSeries: stillRelevant(initialRelations.sameSeries),
+            },
+      );
+    });
+    return () => {
+      active = false;
+    };
+  }, [initialEvent, initialRelations]);
+
   // Track event view when event is loaded
   useEffect(() => {
     if (event) {
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const eventDate = new Date(event.date);
-      eventDate.setHours(0, 0, 0, 0);
-      const isPastEvent = eventDate < today;
-
       posthog?.capture('event_viewed', {
         event_id: event.id,
         event_title: event.title,
@@ -70,7 +88,7 @@ const EventDetail = ({ initialEvent, initialRelations }: EventDetailProps) => {
         all_categories: getAllCategories(event),
         venue_name: event.venue_name,
         is_featured: event.isFeatured,
-        is_past: isPastEvent,
+        is_past: isPastEvent(event),
         organizer_name: event.organizer?.name,
       });
     }
@@ -144,14 +162,11 @@ const EventDetail = ({ initialEvent, initialRelations }: EventDetailProps) => {
   const hasImage = event.image && event.image !== '/placeholder.svg';
 
   // Kontrollera om eventet har passerat
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const eventDate = new Date(event.date);
-  eventDate.setHours(0, 0, 0, 0);
-  const isPast = eventDate < today;
+  const isPast = isPastEvent(event);
 
-  // "Sön 19 juli" — år bara när det inte är innevarande år
-  const sameYear = event.date.getFullYear() === new Date().getFullYear();
+  // "Sön 19 juli" — år bara när det inte är innevarande år. Passerade event
+  // visar alltid året: sidan kan vara cachad från före ett årsskifte.
+  const sameYear = !isPast && event.date.getFullYear() === new Date().getFullYear();
   const rawDateLabel = event.date.toLocaleDateString('sv-SE', {
     weekday: 'short',
     day: 'numeric',

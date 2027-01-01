@@ -5,11 +5,18 @@ import EventDetail from "@/views/EventDetail";
 import { getEventById, getEventRelations } from "@/lib/server-data";
 import { getAllCategories } from "@/types/event";
 import { getSite } from "@/config/site.server";
+import { limitPageCache } from "@/lib/page-cache";
+import { isPastEvent } from "@/services/eventService";
 
-// Varje sida renderas vid första besöket, cachas och renderas om högst var
-// 5:e minut. Tom generateStaticParams = inget byggs i förväg, men sidan blir
-// ISR i stället för att renderas vid varje besök.
-export const revalidate = 300;
+// Varje sida renderas vid första besöket och cachas sedan. Tom
+// generateStaticParams = inget byggs i förväg, men sidan blir ISR i stället för
+// att renderas vid varje besök.
+//
+// Passerade event ändras inte och ligger kvar i 30 dagar. De stod för ungefär
+// 70 % av omrenderingarna i december 2026, mest på grund av sökmotorer och
+// AI-botar. Övriga sidor får FRESH_SECONDS via limitPageCache.
+export const revalidate = 2592000;
+const FRESH_SECONDS = 300;
 
 export function generateStaticParams() {
   return [];
@@ -60,9 +67,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function EventPage({ params }: Props) {
   const { id } = await params;
   const event = await loadEvent(id);
-  if (!event) notFound();
+  if (!event) {
+    await limitPageCache(FRESH_SECONDS);
+    notFound();
+  }
 
   const relations = await getEventRelations(event);
+  // Saknas tipsen har hämtningen troligen misslyckats: prova igen snart
+  if (!isPastEvent(event) || relations.similar.length === 0) await limitPageCache(FRESH_SECONDS);
   // key: ny komponentinstans per event (t.ex. vid klick i "Liknande evenemang")
   return <EventDetail key={id} initialEvent={event} initialRelations={relations} />;
 }

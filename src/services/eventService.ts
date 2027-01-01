@@ -147,6 +147,15 @@ export function isEventStillRelevant(event: EventDisplay, now: Date = new Date()
   return now.getTime() < hideAt.getTime();
 }
 
+/** Eventets dag är förbi (PASSERAT på detaljsidan) */
+export function isPastEvent(event: EventDisplay, now: Date = new Date()): boolean {
+  const today = new Date(now);
+  today.setHours(0, 0, 0, 0);
+  const eventDate = new Date(event.date);
+  eventDate.setHours(0, 0, 0, 0);
+  return eventDate < today;
+}
+
 // Helper function för sortering - behandlar 00:00 som 12:00 för sortering
 export function getSortableDate(date: Date): number {
   const sortDate = new Date(date);

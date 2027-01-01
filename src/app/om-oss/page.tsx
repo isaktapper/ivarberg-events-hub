@@ -3,6 +3,9 @@ import About from "@/views/About";
 import { getSite } from "@/config/site.server";
 import { VARBERG_SLUG } from "@/config/site";
 
+// Så att ändringar av staden i admin syns utan ny deploy
+export const revalidate = 300;
+
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSite();
   const city = site.cityName;

@@ -7,12 +7,14 @@
 import { unstable_cache } from "next/cache";
 import { supabase } from "@/lib/supabase";
 import { getSite } from "@/config/site.server";
+import { cachedForPages } from "@/lib/page-cache";
 import { halloweenSeasonEnd, isHalloweenSeason } from "@/lib/seasonal";
 import {
   LIST_EVENT_SELECT,
   buildOrganizerEvents,
   buildPublishedEvents,
   buildSimilarEvents,
+  isPastEvent,
   stockholmTodayStart,
   transformEventForDisplay,
   type SimilarEventsResult,
@@ -85,6 +87,11 @@ export const getUpcomingEventRows = unstable_cache(loadUpcomingEventRows, ["upco
   tags: ["events"],
 });
 
+// Samma lista åt passerade event, vars sidor cachas i 30 dagar. Sänker inte
+// sidans cachetid, och hämtas högst en gång i timmen.
+const getUpcomingEventRowsForPastEvents = () =>
+  cachedForPages(loadUpcomingEventRows, ["upcoming-event-rows-past-v1", process.env.SITE_SLUG || "default"], 3600, ["events"]);
+
 export async function getHomeEvents(): Promise<EventDisplay[]> {
   try {
     return buildPublishedEvents(await getUpcomingEventRows()).map(toListEvent);
@@ -101,16 +108,15 @@ export async function getEventById(id: string): Promise<EventDisplay | null> {
   if (site.municipalityCodes) query = query.in("municipality_code", site.municipalityCodes);
   const { data, error } = await query.maybeSingle();
 
-  if (error) {
-    console.error("Error fetching event:", error);
-    return null;
-  }
+  // Kastar så att ett tillfälligt fel inte cachas som "hittades inte". Finns
+  // sidan redan i cachen fortsätter den att visas.
+  if (error) throw new Error(`Kunde inte hämta eventet ${id}: ${error.message}`);
   return data ? transformEventForDisplay(data) : null;
 }
 
 export async function getEventRelations(event: EventDisplay): Promise<SimilarEventsResult> {
   try {
-    const result = buildSimilarEvents(event, await getUpcomingEventRows());
+    const result = buildSimilarEvents(event, await (isPastEvent(event) ? getUpcomingEventRowsForPastEvents() : getUpcomingEventRows()));
     return {
       ...result,
       similar: result.similar.map(toListEvent),
