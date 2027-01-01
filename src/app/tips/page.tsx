@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Tips from "@/views/Tips";
 import { getSite } from "@/config/site.server";
 
+// Så att ändringar av staden i admin syns utan ny deploy
+export const revalidate = 300;
+
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSite();
   const city = site.cityName;

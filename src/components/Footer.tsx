@@ -89,7 +89,7 @@ export function Footer() {
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-sand/15 pt-5 text-sm text-sand/75">
           <ul className="flex flex-wrap items-center gap-x-5">
-            <li>&copy; {new Date().getFullYear()}{` ${site.name}`}</li>
+            <li suppressHydrationWarning>&copy; {new Date().getFullYear()}{` ${site.name}`}</li>
             {bottomLinks.map((link) => (
               <li key={link.href}>
                 <a
